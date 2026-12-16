@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stage au Japon | Gabin Leroy</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="orca-demo.css">
 </head>
 <body>
 
@@ -134,12 +135,16 @@
             </div>
         </section>
 
-        <section class="project-row">
+        <section class="project-row" id="orca-video-section">
             <div class="project-image">
                 <video class="trail-video" autoplay loop muted playsinline controls poster="img/japon-validation.jpg">
                     <source src="video/orcahandprojet.mp4" type="video/mp4">
                     Votre navigateur ne supporte pas la lecture de vidéos.
                 </video>
+                <div class="orca-try">
+                    <button type="button" class="orca-try-btn" data-orca-open>Essayer avec votre caméra</button>
+                    <p class="orca-try-caption">Bonus : votre main pilote une main ORCA simulée. Rien n'est enregistré.</p>
+                </div>
             </div>
             <div class="project-text">
                 <h3>Validation expérimentale</h3>
@@ -170,5 +175,6 @@
     </footer>
 
     <script src="script.js"></script>
+    <script src="orca-demo.js" defer></script>
 </body>
 </html>
