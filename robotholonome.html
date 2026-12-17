@@ -5,6 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Robot Holonome | Gabin Leroy</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* Bouton de lancement du simulateur : même style que « Essayer avec votre caméra » (module ORCA) */
+        .thesee-try { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+        .thesee-try-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            width: 100%; box-sizing: border-box; padding: 14px 20px; border-radius: 10px; cursor: pointer;
+            font: inherit; font-weight: 700; font-size: 1.05em;
+            color: var(--bg-dark); background: var(--accent); border: 1px solid var(--accent); transition: 0.3s;
+        }
+        .thesee-try-btn:hover:not(:disabled) { background: var(--white); border-color: var(--white); transform: translateY(-3px); }
+        .thesee-try-btn:disabled { opacity: 0.6; cursor: wait; }
+        .thesee-try-btn:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+        .thesee-try-caption { margin: 0; font-size: 0.9em; color: var(--text-dim); }
+        @media (prefers-reduced-motion: reduce) { .thesee-try-btn { transition: none; } }
+    </style>
 </head>
 <body>
 
@@ -87,6 +102,10 @@
                     <source src="video/resulthol.mp4" type="video/mp4">
                     Votre navigateur ne supporte pas la lecture de vidéos.
                 </video>
+                <div class="thesee-try">
+                    <button type="button" id="thesee-sim-launch" class="thesee-try-btn" aria-haspopup="dialog">Essayer Thésée dans un labyrinthe virtuel</button>
+                    <p class="thesee-try-caption">Bonus : posez vos propres murs et regardez le robot appliquer son arbre de décision, avec le Lidar et les roues Mecanum en direct.</p>
+                </div>
             </div>
             <div class="project-text">
                 <h3>Intégration et Tests en Conditions Réelles</h3>
@@ -110,5 +129,40 @@
     </footer>
 
     <script src="script.js"></script>
+    <script>
+        /* Chargement à la demande du simulateur : rien n'est téléchargé avant le premier clic */
+        (function () {
+            var btn = document.getElementById('thesee-sim-launch');
+            if (!btn) return;
+            var label = btn.textContent, loading = null;
+
+            function loadAsset(tag, attrs) {
+                return new Promise(function (resolve, reject) {
+                    var el = document.createElement(tag);
+                    for (var k in attrs) el[k] = attrs[k];
+                    el.onload = resolve; el.onerror = reject;
+                    document.head.appendChild(el);
+                });
+            }
+            function load() {
+                if (window.TheseeSim) return Promise.resolve();
+                if (!loading) loading = Promise.all([
+                    loadAsset('link', { rel: 'stylesheet', href: 'thesee-sim.css' }),
+                    loadAsset('script', { src: 'thesee-sim.js' })
+                ]).catch(function (err) { loading = null; throw err; });
+                return loading;
+            }
+
+            btn.addEventListener('click', function () {
+                btn.disabled = true; btn.textContent = 'Chargement…';
+                load().then(function () {
+                    btn.textContent = label; btn.disabled = false;
+                    window.TheseeSim.open();
+                }).catch(function () {
+                    btn.textContent = 'Chargement impossible, réessayez'; btn.disabled = false;
+                });
+            });
+        })();
+    </script>
 </body>
 </html>
